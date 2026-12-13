@@ -47,8 +47,8 @@ footer{padding:40px 0 60px;color:var(--soft);font-size:14.5px}
 <div class="seg" id="by" role="group" aria-label="Search by"><button data-k="pic" aria-pressed="true">Picture</button><button data-k="word" aria-pressed="false">Words</button><button data-k="both" aria-pressed="false">Both</button></div><p class="sub" id="how"></p><ol class="list" id="top"></ol>
 </div><div class="view">
 <div class="tools"><div class="words" id="words" aria-label="Words in your question"></div><div class="seg"><button id="sImg" aria-pressed="true">Page</button><button id="sRaw" aria-pressed="false">Stored text</button></div></div>
-<div class="sheet" id="sheet"><img id="img" alt="" draggable="false"><canvas id="heat"></canvas><div class="box" id="box" hidden></div><div class="raw" id="raw" tabindex="0"></div></div>
-<div class="under"><p class="cap" id="cap" aria-live="polite"></p><button id="like">Find pages like this</button></div>
+<div class="sheet" id="sheet" style="aspect-ratio:.79"><img id="img" src="pages/apollo11-317.webp" alt="Apollo 11 Mission Report, page 317" draggable="false"><canvas id="heat"></canvas><div class="box" id="box" hidden></div><div class="raw" id="raw" tabindex="0"></div></div>
+<div class="under"><p class="cap" id="cap" aria-live="polite">Getting the model ready. The first visit downloads 18 MB.</p><button id="like">Find pages like this</button></div>
 </div></main>
 <section class="more"><h2>How it works</h2><div>
 <p><b>Pages, prepared once.</b> ColSmol-500M, a vision-language model, turns each page image into about 1,100 vectors, one for each small patch. No text is extracted. The vectors are squeezed to 2 bits per value, so 210 pages take 7 MB.</p>
@@ -118,11 +118,11 @@ function paint() {
   const o = $("heat"); o.width = H.w * 12; o.height = H.h * 12; const x = o.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(small, 0, 0, o.width, o.height); o.style.opacity = $("raw").style.display === "block" ? 0 : 1;
 }
 w.onmessage = ({ data: m }) => {
-  if (m.type === "progress") $("bar").firstChild.style.width = m.p * 100 + "%";
+  if (m.type === "progress") { $("bar").firstChild.style.width = m.p * 100 + "%"; $("q").placeholder = m.p < 1 ? `Loading the model: ${Math.round(m.p * 100)}% of 18 MB` : "Starting the model…"; }
   else if (m.type === "error") $("q").placeholder = "The model didn’t load. Check your connection and reload.";
   else if (m.type === "ready") {
     pages = m.pages; $("bar").style.visibility = "hidden"; $("q").disabled = false; $("q").placeholder = "Describe a chart, a table, a diagram…";
-    let h = ""; try { h = decodeURIComponent((location.hash.match(/^#q=(.*)/) || [])[1] || ""); } catch {} $("q").value = h || tries[0]; ask();
+    let h = ""; try { h = decodeURIComponent((location.hash.match(/^#q=(.*)/) || [])[1] || ""); } catch {} $("q").value = $("q").value || h || tries[0]; ask();
   } else if (m.type === "answer" && m.id === seq) { A = m; pin.clear(); hover = null; G = group(); chips(); results(); }
   else if (m.type === "heat" && A && m.id === A.id && m.page === cur) { H = m; if ($("img").complete && $("img").naturalWidth) { readInk(); paint(); } }
 };
