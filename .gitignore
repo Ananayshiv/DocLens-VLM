@@ -21,3 +21,4 @@ dist/
 *.db
 coverage.xml
 .coverage
+!live/site/data/*.bin

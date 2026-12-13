@@ -1,0 +1,95 @@
+{
+ "teacher": {
+  "pool500": {
+   "ndcg5": 0.529,
+   "recall5": 0.596,
+   "top1": 0.454,
+   "mrr": 0.506
+  },
+  "pool100": {
+   "ndcg5": 0.69,
+   "recall5": 0.78,
+   "top1": 0.59,
+   "mrr": 0.66
+  }
+ },
+ "student": {
+  "pool500": {
+   "ndcg5": 0.512,
+   "recall5": 0.59,
+   "top1": 0.424,
+   "mrr": 0.486
+  },
+  "pool100": {
+   "ndcg5": 0.66,
+   "recall5": 0.76,
+   "top1": 0.54,
+   "mrr": 0.626
+  }
+ },
+ "bm25_published_pool100": {
+  "mrr": 0.37733333333333335,
+  "recall@5": 0.47,
+  "ndcg@5": 0.40020130861048486
+ },
+ "visual_published_pool100": {
+  "mrr": 0.6625,
+  "recall@5": 0.8,
+  "ndcg@5": 0.6972453983322445
+ },
+ "student_minus_bm25_pool100_ndcg5": [
+  0.259,
+  0.18,
+  0.34
+ ],
+ "student_minus_teacher_pool500_ndcg5": [
+  -0.017,
+  -0.034,
+  -0.001
+ ],
+ "demo_keywords": {
+  "first": 40,
+  "top5": 57,
+  "of": 60,
+  "mrr": 0.778
+ },
+ "demo_teacher": {
+  "first": 40,
+  "top5": 56,
+  "of": 60,
+  "mrr": 0.757
+ },
+ "demo_student": {
+  "first": 40,
+  "top5": 50,
+  "of": 60,
+  "mrr": 0.723
+ },
+ "demo_keywords+student": {
+  "first": 43,
+  "top5": 53,
+  "of": 60,
+  "mrr": 0.781
+ },
+ "demo_keywords+teacher": {
+  "first": 44,
+  "top5": 55,
+  "of": 60,
+  "mrr": 0.814
+ },
+ "demo_mrr keywords+student minus keywords": [
+  0.003,
+  -0.086,
+  0.083
+ ],
+ "demo_mrr keywords+student minus student": [
+  0.058,
+  -0.008,
+  0.129
+ ],
+ "demo_mrr student minus teacher": [
+  -0.034,
+  -0.106,
+  0.03
+ ]
+}

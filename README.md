@@ -6,6 +6,43 @@
 
 **Stack:** Python · PyTorch · ColPali-style MaxSim · ColSmol · SmolVLM · Tesseract OCR · BM25 · Reciprocal Rank Fusion · FastAPI · Gradio
 
+## Live demo: visual search running in your browser
+
+**https://ananayshiv.github.io/DocLens-VLM/**
+
+Type a question and DocLens finds the right page among 210 real government pages (Apollo 11 scans, the Challenger report, mineral tables, pilot diagrams), then highlights the parts of the page that matched each word. There is no server. The question model, the index and the search all run in the tab (about 18 MB).
+
+![DocLens highlighting the caption and axis label that match the question](live/shot.jpg)
+
+```text
+once, offline     page image  -> ColSmol-500M        -> ~1,100 patch vectors -> 2-bit index (7 MB for 210 pages)
+live, in the tab  question    -> 9M-parameter student -> one vector per token -> MaxSim over 228,480 patches -> page + highlights
+```
+
+| ViDoRe DocVQA, 100 questions, 100 pages | nDCG@5 | Recall@5 |
+|---|---:|---:|
+| OCR + keyword search | 0.400 | 0.47 |
+| ColSmol-500M | 0.690 | 0.78 |
+| The 9M browser model | 0.660 | 0.76 |
+
+- **Independent reproduction:** the published visual score was 0.697 (CPU, 32-bit). Rerunning the same 100 questions on a laptop GPU in 16-bit gives 0.690.
+- **Distillation:** the student learned to copy ColSmol's question vectors and page rankings from 111,805 ColPali training questions and 80,000 short phrases. ViDoRe test questions were removed first. Gain over OCR + BM25: +0.26 (95% interval +0.18 to +0.34). Cost against the teacher on all 500 test pages: -0.02 (95% interval -0.03 to -0.00).
+- **Index:** 2 bits per value, searched exhaustively with 256-entry lookup tables. No approximate shortcuts.
+
+| Demo pages, 60 questions, 210 pages | Right page first | In the top 5 |
+|---|---:|---:|
+| Keyword search alone | 40 | 57 |
+| Browser model alone | 40 | 50 |
+| Both combined | 43 | 53 |
+| ColSmol-500M alone | 40 | 56 |
+| ColSmol-500M and keywords | 44 | 55 |
+
+Keyword search is strong here because these PDFs mostly have good stored text and captions, and the questions were written mainly from those captions before any search was run. Combined against keywords alone, MRR changes by +0.00 (95% interval -0.09 to +0.08).
+
+**Limits.** It is good at printed words, labels, axes and tables, even in poor scans, and weak at photographs with no words in them ("footprint on the moon" fails). The student is weaker than the teacher. An early version was tried on the 60 demo questions and handled short phrases badly, which is why phrase training was added; the ViDoRe scores were computed once, for the final model. The 60 questions have one author. The phrases and practice pages used for training came partly from *other* pages of the same documents, never from the 210 demo pages. "Find pages like this" is an untrained side effect and has not been measured. Highlights are drawn only where the page has ink, because the teacher also stores information in blank patches.
+
+Code: [`live/`](live/). Check that the browser matches PyTorch with `node live/tests/parity.mjs`.
+
 ## Results — BM25 vs visual vs hybrid retrieval
 
 Measured on 100 ViDoRe DocVQA test questions over a 100-page candidate pool (`vidore/docvqa_test_subsampled`, seed 42), with `vidore/colSmol-500M` and Tesseract OCR (eng), on a CPU GitHub Actions runner ([raw results](runs/benchmark/results.md)). This is a subsampled pool, **not** the official ViDoRe leaderboard.
@@ -21,7 +58,7 @@ Measured on 100 ViDoRe DocVQA test questions over a 100-page candidate pool (`vi
 
 **Research prototype.** Reimplements *ColPali-style late interaction* (MaxSim) and builds a practical PDF/scan question-answering app using two small, pretrained vision-language models. Its goal is to evaluate when **retrieving whole page images** beats the traditional **OCR → text search** workflow.
 
-> **Status:** Source implementation and CPU unit tests are verified. The included 3-page fictional-data smoke experiment is verified. Pretrained ColSmol and SmolVLM inference, real ViDoRe benchmark scores, Indic generalization, and any training benefits **have not been validated** in the local CPU environment. Run the T4 notebook to generate real results.
+> **Status:** The retrieval benchmark and the browser demo above are measured, and the unit tests run on CPU. SmolVLM answer quality, Indic-language retrieval and the optional adapter **have not been validated**.
 
 ## The research connection
 
